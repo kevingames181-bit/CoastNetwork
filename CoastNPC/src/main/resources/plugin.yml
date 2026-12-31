@@ -1,0 +1,16 @@
+name: CoastNPC
+version: 1.0.0
+main: com.coastmc.npc.NpcPlugin
+api-version: '1.21'
+author: CoastMC
+description: CoastMC CoastNPC.
+depend:
+  - CoastCore
+commands:
+  npc:
+    description: NPC administration
+    permission: coast.npc.admin
+    usage: /npc <create|remove|list|reload> ...
+permissions:
+  coast.npc.admin:
+    default: op

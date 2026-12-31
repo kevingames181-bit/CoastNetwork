@@ -1,0 +1,25 @@
+config-version: 1
+teleport-on-join: true
+clear-inventory-on-join: true
+protection:
+  block-break: true
+  block-place: true
+  interact: true
+  damage: true
+  drop: true
+  pickup: true
+  hunger: true
+  void-teleport-y: -10
+items:
+  - id: server-selector
+    slot: 0
+    material: COMPASS
+    name: "<white><bold>Server Selector</bold></white>"
+    lore:
+      - "<gray>Click to browse servers</gray>"
+    action: "OPEN_MENU:server-selector"
+  - id: profile
+    slot: 4
+    material: PLAYER_HEAD
+    name: "<white>My Profile</white>"
+    action: "COMMAND:settings"

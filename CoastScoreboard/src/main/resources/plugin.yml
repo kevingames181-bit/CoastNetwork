@@ -1,0 +1,22 @@
+name: CoastScoreboard
+version: 1.0.0
+main: com.coastmc.scoreboard.ScoreboardPlugin
+api-version: '1.21'
+author: CoastMC
+description: CoastMC CoastScoreboard.
+depend:
+  - CoastCore
+commands:
+  scoreboard:
+    description: Sidebar scoreboard controls
+    permission: coast.scoreboard.use
+    usage: /scoreboard [toggle|reload|list|layout <name>]
+  sidebar:
+    description: Toggle sidebar scoreboard
+    permission: coast.scoreboard.use
+    usage: /sidebar
+permissions:
+  coast.scoreboard.use:
+    default: true
+  coast.scoreboard.admin:
+    default: op

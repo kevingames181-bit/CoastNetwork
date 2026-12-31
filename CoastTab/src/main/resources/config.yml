@@ -1,0 +1,19 @@
+config-version: 1
+active-layout: default
+layouts:
+  default:
+    header:
+      - ""
+      - "<#A855F7><bold>CoastMC</bold>"
+      - "<gray>Online: <#C084FC>%network_online%</#C084FC></gray>"
+      - ""
+    footer:
+      - ""
+      - "<gray>%server_online% on this server</gray>"
+      - "<dark_gray>play.coastmc.example</dark_gray>"
+      - ""
+  compact:
+    header:
+      - "<#A855F7><bold>CoastMC</bold> <gray>— %server_online% online</gray>"
+    footer:
+      - "<dark_gray>play.coastmc.example</dark_gray>"

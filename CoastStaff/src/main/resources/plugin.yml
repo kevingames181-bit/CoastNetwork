@@ -1,0 +1,90 @@
+name: CoastStaff
+version: 1.0.0
+main: com.coastmc.staff.StaffPlugin
+api-version: '1.21'
+author: CoastMC
+description: CoastMC CoastStaff.
+depend:
+  - CoastCore
+commands:
+  staff:
+    description: Toggle staff mode / list staff
+    permission: coast.staff.staffmode
+    usage: /staff [list]
+  staffchat:
+    description: Staff chat
+    permission: coast.staffchat
+    usage: /staffchat <message>
+  vanish:
+    description: Toggle vanish
+    permission: coast.staff.vanish
+    usage: /vanish [player]
+  freeze:
+    description: Freeze a player
+    permission: coast.staff.freeze
+    usage: /freeze <player>
+  invsee:
+    description: View a player's inventory
+    permission: coast.staff.invsee
+    usage: /invsee <player>
+  endersee:
+    description: View a player's ender chest
+    permission: coast.staff.endersee
+    usage: /endersee <player>
+  tp:
+    description: Teleport to a player
+    permission: coast.staff.teleport
+    usage: /tp <player> [player]
+  tphere:
+    description: Teleport a player to you
+    permission: coast.staff.teleport
+    usage: /tphere <player>
+  tpall:
+    description: Teleport all players to you
+    permission: coast.staff.tpall
+    usage: /tpall
+  clearchat:
+    description: Clear chat
+    permission: coast.staff.clearchat
+    usage: /clearchat
+  alert:
+    description: Network alert
+    permission: coast.staff.alert
+    usage: /alert <message>
+  stafflist:
+    description: List online staff
+    permission: coast.staff.stafflist
+    usage: /stafflist
+  staffhistory:
+    description: Staff action history
+    permission: coast.staff.staffhistory
+    usage: /staffhistory <player>
+permissions:
+  coast.staff:
+    default: true
+  coast.staffchat:
+    default: op
+  coast.staff.vanish:
+    default: op
+  coast.staff.freeze:
+    default: op
+  coast.staff.invsee:
+    default: op
+  coast.staff.endersee:
+    default: op
+  coast.staff.teleport:
+    default: op
+  coast.staff.tpall:
+    default: op
+  coast.staff.clearchat:
+    default: op
+  coast.staff.alert:
+    default: op
+  coast.staff.stafflist:
+    default: op
+  coast.staff.staffmode:
+    default: op
+  coast.staff.staffhistory:
+    default: op
+  coast.staff.see-vanished:
+    default: op

@@ -1,0 +1,19 @@
+config-version: 1
+server:
+  name: Lobby-01
+  type: LOBBY
+  group: LOBBY
+  host: 127.0.0.1
+  port: 25566
+scoreboard:
+  enabled: true
+  refresh-ticks: 20
+  layout: default
+tab:
+  enabled: true
+  refresh-ticks: 100
+  layout: default
+holograms:
+  view-distance: 32
+bridge:
+  heartbeat-seconds: 15

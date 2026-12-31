@@ -1,0 +1,5 @@
+config-version: 1
+# CoastBridge is a diagnostics/service facade over the CoastCore BridgeClient.
+# The actual coast:main channel is owned by CoastCore (single registration);
+# this module never registers the channel itself.
+stale-after-seconds: 90

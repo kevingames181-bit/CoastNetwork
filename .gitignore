@@ -1,0 +1,17 @@
+# Build output
+**/build/
+.gradle/
+out/
+
+# Local server/runtime data
+run/
+logs/
+*.log
+
+# Secrets / local env
+.env
+*.local.yml
+
+# OS noise
+.DS_Store
+Thumbs.db

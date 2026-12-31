@@ -1,0 +1,14 @@
+config-version: 1
+queues:
+  - group: TRIALX
+    display: "TrialX"
+    material: IRON_SWORD
+  - group: BRIDGE
+    display: "Bridge"
+    material: OAK_PLANKS
+  - group: FFA
+    display: "FFA Arena"
+    material: DIAMOND_SWORD
+  - group: LOBBY
+    display: "Lobby"
+    material: COMPASS

@@ -1,0 +1,20 @@
+name: CoastLeaderboards
+version: 1.0.0
+main: com.coastmc.leaderboards.LeaderboardsPlugin
+api-version: '1.21'
+author: CoastMC
+description: CoastMC CoastLeaderboards.
+depend:
+  - CoastCore
+softdepend:
+  - CoastStatistics
+commands:
+  leaderboard:
+    description: Leaderboards
+    permission: coast.leaderboard.use
+    usage: /leaderboard [field] [gamemode] | /leaderboard set <field>
+permissions:
+  coast.leaderboard.use:
+    default: true
+  coast.leaderboard.admin:
+    default: op

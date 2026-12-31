@@ -1,0 +1,88 @@
+name: CoastPunishments
+version: 1.0.0
+main: com.coastmc.punishments.PunishmentsPlugin
+api-version: '1.21'
+author: CoastMC
+description: CoastMC CoastPunishments.
+depend:
+  - CoastCore
+commands:
+  ban:
+    description: Ban a player
+    permission: coast.punish.ban
+    usage: /ban <player> [reason...]
+  tempban:
+    description: Temporary ban
+    permission: coast.punish.tempban
+    usage: /tempban <player> <duration> [reason...]
+  unban:
+    description: Unban a player
+    permission: coast.punish.unban
+    usage: /unban <player>
+  mute:
+    description: Mute a player
+    permission: coast.punish.mute
+    usage: /mute <player> [reason...]
+  tempmute:
+    description: Temporary mute
+    permission: coast.punish.tempmute
+    usage: /tempmute <player> <duration> [reason...]
+  unmute:
+    description: Unmute a player
+    permission: coast.punish.unmute
+    usage: /unmute <player>
+  kick:
+    description: Kick a player
+    permission: coast.punish.kick
+    usage: /kick <player> [reason...]
+  warn:
+    description: Warn a player
+    permission: coast.punish.warn
+    usage: /warn <player> [reason...]
+  history:
+    description: Punishment history
+    permission: coast.punish.history
+    usage: /history <player>
+  banlist:
+    description: Active bans
+    permission: coast.punish.banlist
+    usage: /banlist
+  punish:
+    description: Punish GUI
+    permission: coast.punish.punish
+    usage: /punish <player>
+  report:
+    description: Report a player
+    permission: coast.report.create
+    usage: /report <player> <reason...>
+  reports:
+    description: View reports
+    permission: coast.report.view
+    usage: /reports [player]
+permissions:
+  coast.punish.ban:
+    default: op
+  coast.punish.tempban:
+    default: op
+  coast.punish.unban:
+    default: op
+  coast.punish.mute:
+    default: op
+  coast.punish.tempmute:
+    default: op
+  coast.punish.unmute:
+    default: op
+  coast.punish.kick:
+    default: op
+  coast.punish.warn:
+    default: op
+  coast.punish.history:
+    default: op
+  coast.punish.banlist:
+    default: op
+  coast.punish.punish:
+    default: op
+  coast.report.create:
+    default: true
+  coast.report.view:
+    default: op

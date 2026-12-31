@@ -1,0 +1,21 @@
+# Queue definitions. When a group is full, queued players are connected
+# automatically (highest priority permission first) as slots free up.
+queues:
+  TRIALX:
+    enabled: true
+    target-group: TRIALX
+    priority-permissions:
+      coast.queue.priority: 100
+      coast.queue.vip: 50
+  BRIDGE:
+    enabled: true
+    target-group: BRIDGE
+    priority-permissions:
+      coast.queue.priority: 100
+      coast.queue.vip: 50
+  FFA:
+    enabled: true
+    target-group: FFA
+    priority-permissions:
+      coast.queue.priority: 100
+      coast.queue.vip: 50

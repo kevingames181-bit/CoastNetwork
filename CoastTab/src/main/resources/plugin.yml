@@ -1,0 +1,20 @@
+name: CoastTab
+version: 1.0.0
+main: com.coastmc.tab.TabPlugin
+api-version: '1.21'
+author: CoastMC
+description: CoastMC CoastTab.
+depend:
+  - CoastCore
+softdepend:
+  - CoastPermissions
+commands:
+  tablist:
+    description: Tab list controls
+    permission: coast.tab.use
+    usage: /tablist [toggle|reload|list|layout <name>]
+permissions:
+  coast.tab.use:
+    default: true
+  coast.tab.admin:
+    default: op

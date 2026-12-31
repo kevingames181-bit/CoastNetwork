@@ -1,0 +1,27 @@
+name: CoastFFA
+version: 1.0.0
+main: com.coastmc.ffa.FFAPlugin
+api-version: '1.21'
+author: CoastMC
+description: CoastMC CoastFFA.
+depend:
+  - CoastCore
+softdepend:
+  - CoastStatistics
+  - CoastCosmetics
+commands:
+  ffa:
+    description: FFA arena
+    permission: coast.ffa.use
+    usage: /ffa <join|leave|status|vote <option>|skipvote|stop|reload>
+  ffavote:
+    description: Vote in FFA
+    permission: coast.ffa.use
+    usage: /ffavote <option>
+permissions:
+  coast.ffa.use:
+    default: true
+  coast.ffa.admin:
+    default: op
+  coast.ffa.vote.weight:
+    default: false

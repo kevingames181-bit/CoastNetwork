@@ -1,0 +1,18 @@
+name: CoastStatistics
+version: 1.0.0
+main: com.coastmc.statistics.StatisticsPlugin
+api-version: '1.21'
+author: CoastMC
+description: CoastMC CoastStatistics.
+depend:
+  - CoastCore
+commands:
+  stats:
+    description: Player statistics
+    permission: coast.stats.use
+    usage: /stats [player] [gamemode]
+permissions:
+  coast.stats.use:
+    default: true
+  coast.stats.admin:
+    default: op

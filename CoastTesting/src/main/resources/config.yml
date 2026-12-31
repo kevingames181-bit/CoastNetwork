@@ -1,0 +1,4 @@
+config-version: 1
+# The async storage round-trip writes section "coasttest/selftest" and deletes
+# it again when storage-cleanup is true.
+storage-cleanup: true

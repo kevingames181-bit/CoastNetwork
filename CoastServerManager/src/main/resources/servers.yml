@@ -1,0 +1,30 @@
+config-version: 1
+servers:
+  Lobby-01:
+    group: LOBBY
+    host: 127.0.0.1
+    port: 25566
+    max-players: 500
+    enabled: true
+    maintenance: false
+  TrialX-01:
+    group: TRIALX
+    host: 127.0.0.1
+    port: 25568
+    max-players: 100
+    enabled: true
+    maintenance: false
+  Bridge-01:
+    group: BRIDGE
+    host: 127.0.0.1
+    port: 25569
+    max-players: 200
+    enabled: true
+    maintenance: false
+  FFA-01:
+    group: FFA
+    host: 127.0.0.1
+    port: 25570
+    max-players: 200
+    enabled: true
+    maintenance: false

@@ -1,0 +1,17 @@
+config-version: 1
+# Directory holding CoastStatistics files data/statistics/<gamemode>/<uuid>.yml
+# (shared filesystem deployment), relative to this plugin's data folder.
+statistics-path: "../CoastStatistics/data/statistics"
+default-gamemode: global
+refresh-seconds: 60
+fields:
+  - wins
+  - eliminations
+  - games_played
+  - best_time
+  - accuracy
+hologram-lines:
+  - "<#A855F7><bold>Top %field%</bold></gray>"
+  - "<gray>1. %leaderboard_wins_1_name% — %leaderboard_wins_1%</gray>"
+  - "<gray>2. %leaderboard_wins_2_name% — %leaderboard_wins_2%</gray>"
+  - "<gray>3. %leaderboard_wins_3_name% — %leaderboard_wins_3%</gray>"

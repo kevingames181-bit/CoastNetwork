@@ -1,0 +1,33 @@
+config-version: 1
+layouts:
+  default:
+    title: "<#A855F7><bold>CoastMC</bold>"
+    animated: true
+    lines:
+      - "<gray>Player <white>%player_name%</white></gray>"
+      - "<gray>Rank <#C084FC>%player_rank%</#C084FC></gray>"
+      - ""
+      - "<gray>Online <white>%server_online%/%server_max%</white></gray>"
+      - "<gray>Network <white>%network_online%</white></gray>"
+      - ""
+      - "<#A855F7>play.coastmc.gg</#A855F7>"
+  lobby:
+    title: "<#A855F7><bold>CoastMC</bold> <gray>| Lobby</gray>"
+    animated: true
+    lines:
+      - "<gray>Player <white>%player_name%</white></gray>"
+      - "<gray>Server <white>%server_name%</white></gray>"
+      - ""
+      - "<gray>Online <white>%network_online%</white></gray>"
+      - ""
+      - "<#A855F7>play.coastmc.gg</#A855F7>"
+  game:
+    title: "<#A855F7><bold>CoastMC</bold>"
+    animated: true
+    lines:
+      - "<gray>Player <white>%player_name%</white></gray>"
+      - "<gray>Gamemode <#C084FC>%gamemode_name%</#C084FC></gray>"
+      - "%gamemode_line_1%"
+      - "%gamemode_line_2%"
+      - "%gamemode_line_3%"
+      - "<gray>Online <white>%server_online%</white></gray>"

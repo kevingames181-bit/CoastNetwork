@@ -1,0 +1,59 @@
+config-version: 1
+default-menu: main
+reload-on-open: false
+server-item-materials:
+  LOBBY: COMPASS
+  TRIALX: IRON_SWORD
+  BRIDGE: OAK_PLANKS
+  FFA: DIAMOND_SWORD
+fallback-groups:
+  - LOBBY
+  - TRIALX
+  - BRIDGE
+  - FFA
+menus:
+  main:
+    title: "<#A855F7><bold>CoastMC</bold>"
+    size: 27
+    items:
+      - slot: 10
+        material: COMPASS
+        name: "<white>Server Selector</white>"
+        lore: ["<gray>Browse all servers</gray>"]
+        action: "OPEN_MENU:server-selector"
+      - slot: 12
+        material: IRON_SWORD
+        name: "<white>Gamemodes</white>"
+        lore: ["<gray>Play TrialX, Bridge and FFA</gray>"]
+        action: "OPEN_MENU:gamemodes"
+      - slot: 14
+        material: PLAYER_HEAD
+        name: "<white>My Profile</white>"
+        action: "COMMAND:profile"
+      - slot: 16
+        material: CHEST
+        name: "<white>Statistics</white>"
+        action: "COMMAND:stats"
+  gamemodes:
+    title: "<#A855F7><bold>Gamemodes</bold>"
+    size: 27
+    items:
+      - slot: 10
+        material: IRON_SWORD
+        name: "<white>TrialX</white>"
+        lore: ["<gray>1v1 arena elimination</gray>"]
+        action: "GROUP:TRIALX"
+      - slot: 13
+        material: OAK_PLANKS
+        name: "<white>Bridge</white>"
+        lore: ["<gray>Team bridge battles</gray>"]
+        action: "GROUP:BRIDGE"
+      - slot: 16
+        material: DIAMOND_SWORD
+        name: "<white>FFA Arena</white>"
+        lore: ["<gray>Free-for-all deathmatch</gray>"]
+        action: "GROUP:FFA"
+  server-selector:
+    title: "<#A855F7><bold>Servers</bold>"
+    size: 54
+    items: []

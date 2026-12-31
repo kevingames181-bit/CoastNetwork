@@ -1,0 +1,26 @@
+config-version: 1
+default-reason: "No reason specified"
+templates:
+  - name: "Cheating"
+    type: BAN
+    duration: perm
+    reason: "Use of prohibited modifications"
+  - name: "Hacking (temp)"
+    type: TEMPBAN
+    duration: 30d
+    reason: "Suspected cheating"
+  - name: "Advertising"
+    type: MUTE
+    duration: perm
+    reason: "Advertising other servers"
+  - name: "Spam"
+    type: TEMPMUTE
+    duration: 1d
+    reason: "Chat spam"
+  - name: "Toxic behaviour"
+    type: WARN
+    duration: perm
+    reason: "Please keep chat respectful"
+messages:
+  banned-now: "<red>%player_name% has been banned.</red>"
+  muted-now: "<red>%player_name% has been muted.</red>"

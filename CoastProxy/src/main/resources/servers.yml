@@ -1,0 +1,42 @@
+# Static server registry. Servers can also self-register dynamically via bridge heartbeats.
+servers:
+  Lobby-01:
+    group: LOBBY
+    host: 127.0.0.1
+    port: 25566
+    max-players: 500
+    weight: 1
+    enabled: true
+    maintenance: false
+  Lobby-02:
+    group: LOBBY
+    host: 127.0.0.1
+    port: 25567
+    max-players: 500
+    weight: 1
+    enabled: true
+    maintenance: false
+  TrialX-01:
+    group: TRIALX
+    host: 127.0.0.1
+    port: 25568
+    max-players: 100
+    weight: 1
+    enabled: true
+    maintenance: false
+  Bridge-01:
+    group: BRIDGE
+    host: 127.0.0.1
+    port: 25569
+    max-players: 200
+    weight: 1
+    enabled: true
+    maintenance: false
+  FFA-01:
+    group: FFA
+    host: 127.0.0.1
+    port: 25570
+    max-players: 200
+    weight: 1
+    enabled: true
+    maintenance: false

@@ -1,0 +1,10 @@
+config-version: 1
+format: "<gray>%player_prefix%%player_name%</gray><gray>: </gray>"
+local-format: "<gray>[Local] %player_prefix%%player_name%</gray><gray>: </gray>"
+cooldown-seconds: 1
+local-radius: 0
+word-filter:
+  - "spamword"
+anti-spam:
+  enabled: true
+  repeat-window-seconds: 10

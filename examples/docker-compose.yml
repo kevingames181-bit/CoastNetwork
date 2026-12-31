@@ -1,0 +1,25 @@
+# Illustrative multi-server layout. NOT blessed/verified images:
+# pin every image to a digest you trust, mount your built JARs, and keep
+# backend ports unreachable from the public internet (proxy-only ingress).
+services:
+  proxy:
+    image: velocity:3.4.0   # placeholder name — replace with your Velocity image
+    ports:
+      - "25565:25565"
+    volumes:
+      - ./proxy:/server
+    restart: unless-stopped
+  lobby:
+    image: paper:1.21.11    # placeholder name — replace with your Paper image
+    depends_on: [proxy]
+    expose: ["25566"]
+    volumes:
+      - ./lobby:/server
+    restart: unless-stopped
+  ffa:
+    image: paper:1.21.11    # placeholder name — replace with your Paper image
+    depends_on: [proxy]
+    expose: ["25570"]
+    volumes:
+      - ./ffa:/server
+    restart: unless-stopped

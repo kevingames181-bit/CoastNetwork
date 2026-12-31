@@ -1,0 +1,5 @@
+config-version: 1
+# NPCs are defined in npcs.yml: id, display name, skin (username or blank for default),
+# location (set via /npc create), actions executed on click (COMMAND: / SERVER: /
+# GROUP: / QUEUE: / MENU: / MESSAGE:)
+npc-format-note: "editing this file directly is also supported; /npc reload re-reads it"

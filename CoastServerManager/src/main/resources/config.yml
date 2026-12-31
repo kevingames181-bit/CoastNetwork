@@ -1,0 +1,14 @@
+config-version: 1
+# Process control is delegated to an EXPLICIT external manager command.
+# A plugin cannot (and must not pretend it can) start OS processes on other
+# machines. Set mode: COMMAND and provide templates using {server} {group}
+# {host} {port} {path} placeholders; commands are exec'd directly (no shell).
+external-manager:
+  mode: NONE
+  base-path: "../servers"
+  start-command: ""
+  stop-command: ""
+  restart-command: ""
+health:
+  ping-seconds: 15
+  timeout-millis: 2000

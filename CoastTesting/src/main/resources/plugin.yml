@@ -1,0 +1,27 @@
+name: CoastTesting
+version: 1.0.0
+main: com.coastmc.testing.TestingPlugin
+api-version: '1.21'
+author: CoastMC
+description: CoastMC CoastTesting.
+softdepend:
+  - CoastCore
+  - CoastStatistics
+  - CoastPermissions
+  - CoastCosmetics
+  - CoastTrialX
+  - CoastFFA
+commands:
+  coasttest:
+    description: Run CoastMC runtime self-tests
+    permission: coast.testing.use
+    usage: /coasttest [run]
+  coasttests:
+    description: Alias for /coasttest
+    permission: coast.testing.use
+    usage: /coasttests
+permissions:
+  coast.testing.use:
+    default: true
+  coast.testing.admin:
+    default: op

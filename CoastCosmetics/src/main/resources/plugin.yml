@@ -1,0 +1,26 @@
+name: CoastCosmetics
+version: 1.0.0
+main: com.coastmc.cosmetics.CosmeticsPlugin
+api-version: '1.21'
+author: CoastMC
+description: CoastMC CoastCosmetics.
+depend:
+  - CoastCore
+commands:
+  cosmetics:
+    description: Cosmetics menu
+    permission: coast.cosmetics.use
+    usage: /cosmetics
+  gadget:
+    description: Use a lobby gadget
+    permission: coast.cosmetics.use
+    usage: /gadget <id>
+permissions:
+  coast.cosmetics.use:
+    default: true
+  coast.cosmetics.admin:
+    default: op
+  coast.cosmetics.trail.flame:
+    default: false
+  coast.cosmetics.trail.rainbow:
+    default: false

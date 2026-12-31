@@ -1,0 +1,44 @@
+name: CoastChat
+version: 1.0.0
+main: com.coastmc.chat.ChatPlugin
+api-version: '1.21'
+author: CoastMC
+description: CoastMC CoastChat.
+depend:
+  - CoastCore
+commands:
+  msg:
+    description: Private message
+    permission: coast.chat.msg
+    usage: /msg <player> <message...>
+  reply:
+    description: Reply to private message
+    permission: coast.chat.msg
+    usage: /reply <message...>
+  r:
+    description: Reply alias
+    permission: coast.chat.msg
+    usage: /r <message...>
+  ignore:
+    description: Ignore a player
+    permission: coast.chat.ignore
+    usage: /ignore <player>
+  chat:
+    description: Toggle chat channel
+    permission: coast.chat.global
+    usage: /chat
+  globalchat:
+    description: Toggle global chat
+    permission: coast.chat.global
+    usage: /globalchat
+permissions:
+  coast.chat.msg:
+    default: true
+  coast.chat.ignore:
+    default: true
+  coast.chat.global:
+    default: true
+  coast.chat.bypass-cooldown:
+    default: op
+  coast.chat.bypass-filter:
+    default: op

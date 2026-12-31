@@ -1,0 +1,24 @@
+config-version: 1
+npcs:
+  lobby-guide:
+    name: "<#C084FC>Lobby Guide"
+    skin: ""
+    world: world
+    x: 0.5
+    y: 80.0
+    z: 2.5
+    yaw: 0.0
+    pitch: 0.0
+    actions:
+      - "MESSAGE:<gray>Welcome to <white>CoastMC</white>! Use the selector or /menu to play.</gray>"
+  queue-trialx:
+    name: "<#C084FC>TrialX"
+    skin: ""
+    world: world
+    x: 2.5
+    y: 80.0
+    z: 2.5
+    yaw: 0.0
+    pitch: 0.0
+    actions:
+      - "QUEUE:TRIALX"

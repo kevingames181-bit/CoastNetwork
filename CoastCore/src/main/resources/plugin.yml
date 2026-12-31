@@ -1,0 +1,18 @@
+name: CoastCore
+version: 1.0.0
+main: com.coastmc.core.CoastCorePlugin
+api-version: '1.21'
+author: CoastMC
+description: CoastMC shared Paper core.
+commands:
+  coastcore:
+    description: CoastCore administration
+    permission: coastcore.admin
+  map:
+    description: Map administration
+    permission: coast.map.admin
+permissions:
+  coastcore.admin:
+    default: op
+  coast.map.admin:
+    default: op

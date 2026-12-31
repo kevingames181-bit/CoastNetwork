@@ -1,0 +1,46 @@
+name: CoastPermissions
+version: 1.0.0
+main: com.coastmc.permissions.PermissionsPlugin
+api-version: '1.21'
+author: CoastMC
+description: CoastMC CoastPermissions.
+depend:
+  - CoastCore
+commands:
+  rank:
+    description: View rank information
+    permission: coast.perm.rank
+    usage: /rank [player]
+  ranks:
+    description: List permission groups
+    permission: coast.perm.groups
+    usage: /ranks
+  setrank:
+    description: Set a player's primary group
+    permission: coast.perm.setrank
+    usage: /setrank <player> <group> [duration]
+  addperm:
+    description: Grant a permission
+    permission: coast.perm.grant
+    usage: /addperm <player> <node> [duration]
+  removeperm:
+    description: Revoke a permission
+    permission: coast.perm.revoke
+    usage: /removeperm <player> <node>
+  coastperm:
+    description: Permissions administration
+    permission: coast.perm.admin
+    usage: /coastperm <reload|groups>
+permissions:
+  coast.perm.rank:
+    default: true
+  coast.perm.groups:
+    default: true
+  coast.perm.setrank:
+    default: op
+  coast.perm.grant:
+    default: op
+  coast.perm.revoke:
+    default: op
+  coast.perm.admin:
+    default: op

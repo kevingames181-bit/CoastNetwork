@@ -1,0 +1,80 @@
+config-version: 1
+groups:
+  Default:
+    display-name: "Default"
+    prefix: "<gray>"
+    suffix: ""
+    priority: 0
+    default: true
+    inherits: []
+    permissions:
+      - "coast.chat.global"
+  Helper:
+    display-name: "Helper"
+    prefix: "<#55FFFF>Helper</#55FFFF> <gray>|</gray> "
+    suffix: ""
+    priority: 10
+    default: false
+    inherits: ["Default"]
+    permissions:
+      - "coast.staff"
+      - "coast.staffchat"
+  Moderator:
+    display-name: "Moderator"
+    prefix: "<#5555FF>Moderator</#5555FF> <gray>|</gray> "
+    suffix: ""
+    priority: 20
+    default: false
+    inherits: ["Helper"]
+    permissions:
+      - "coast.punish.*"
+      - "coast.staff.*"
+  SrModerator:
+    display-name: "SrModerator"
+    prefix: "<#FFAA00>SrMod</#FFAA00> <gray>|</gray> "
+    suffix: ""
+    priority: 30
+    default: false
+    inherits: ["Moderator"]
+    permissions:
+      - "coast.staff.staffmode"
+  Manager:
+    display-name: "Manager"
+    prefix: "<#FF55FF>Manager</#FF55FF> <gray>|</gray> "
+    suffix: ""
+    priority: 40
+    default: false
+    inherits: ["SrModerator"]
+    permissions:
+      - "coast.admin.*"
+      - "coast.servermanager.*"
+      - "coast.lobby.admin"
+  Developer:
+    display-name: "Developer"
+    prefix: "<#55FF55>Developer</#55FF55> <gray>|</gray> "
+    suffix: ""
+    priority: 50
+    default: false
+    inherits: ["Manager"]
+    permissions:
+      - "coast.map.admin"
+      - "coast.perm.*"
+      - "coast.testing.admin"
+  Admin:
+    display-name: "Admin"
+    prefix: "<#FF5555>Admin</#FF5555> <gray>|</gray> "
+    suffix: ""
+    priority: 60
+    default: false
+    inherits: ["Developer"]
+    permissions:
+      - "*"
+  Owner:
+    display-name: "Owner"
+    prefix: "<#A855F7><bold>Owner</bold></#A855F7> <gray>|</gray> "
+    suffix: ""
+    priority: 100
+    default: false
+    inherits: ["Admin"]
+    permissions:
+      - "*"

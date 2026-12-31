@@ -1,0 +1,25 @@
+config-version: 1
+world-name: coast_trialx
+arena-size: 32
+floor-y: 64
+wall-height: 3
+min-players: 2
+max-players: 2
+rounds-to-win: 3
+vote-seconds: 12
+vote-max-options: 5
+vote-weight: 2
+countdown-seconds: 5
+round-break-seconds: 3
+auto-queue-on-join: true
+seed-default-maps: true
+default-floor-material: STONE_BRICKS
+default-wall-material: BRICKS
+priority-boost: 5
+kit:
+  items:
+    - "IRON_SWORD:1"
+    - "SHIELD:1"
+    - "COOKED_BEEF:16"
+    - "BOW:1"
+    - "ARROW:16"

@@ -1,0 +1,16 @@
+config-version: 1
+staffmode:
+  gamemode: ADVENTURE
+  items:
+    teleport:
+      slot: 0
+      material: COMPASS
+      name: "<#C084FC>Teleport Menu</#C084FC>"
+    vanish:
+      slot: 1
+      material: ENDER_EYE
+      name: "<#C084FC>Toggle Vanish</#C084FC>"
+    exit:
+      slot: 8
+      material: BARRIER
+      name: "<#FF5555>Exit Staff Mode</#FF5555>"

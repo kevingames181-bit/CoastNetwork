@@ -1,0 +1,30 @@
+config-version: 1
+world-name: coast_ffa
+arena-size: 48
+floor-y: 64
+wall-height: 3
+min-players: 2
+max-players: 32
+vote-seconds: 12
+vote-max-options: 5
+vote-weight: 2
+countdown-seconds: 5
+respawn-seconds: 3
+auto-join-on-join: true
+seed-default-maps: true
+default-floor-material: STONE_BRICKS
+default-wall-material: BRICKS
+streak-announcements:
+  - 3
+  - 5
+  - 10
+  - 15
+  - 20
+kit:
+  items:
+    - "IRON_SWORD:1"
+    - "BOW:1"
+    - "ARROW:24"
+    - "SHIELD:1"
+    - "COOKED_BEEF:24"
+    - "SNOWBALL:8"

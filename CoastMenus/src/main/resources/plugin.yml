@@ -1,0 +1,19 @@
+name: CoastMenus
+version: 1.0.0
+main: com.coastmc.menus.MenusPlugin
+api-version: '1.21'
+author: CoastMC
+description: CoastMC CoastMenus.
+depend:
+  - CoastCore
+commands:
+  menu:
+    description: Open a CoastMC menu
+    permission: coast.menu.open
+    usage: /menu [id]
+    aliases: [games]
+permissions:
+  coast.menu.open:
+    default: true
+  coast.menu.admin:
+    default: op

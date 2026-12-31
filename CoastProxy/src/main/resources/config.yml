@@ -1,0 +1,22 @@
+# CoastProxy configuration. Secrets never belong in this file:
+# Velocity forwarding secrets are configured in velocity.toml (player-ip-forwarding-secret),
+# which is only readable by the proxy operators.
+fallback-group: LOBBY
+maintenance:
+  enabled: false
+  reason: "Network maintenance"
+  bypass-permission: "coast.maintenance.bypass"
+security:
+  login-rate-limit-per-minute: 12
+  allow-dynamic-server-registration: true
+queue:
+  enabled: true
+  tick-seconds: 1
+punishments:
+  # Directory (relative to this data folder) holding CoastPunishments per-player YAML files.
+  # The proxy and backends must share this directory (shared filesystem / volume) for
+  # network-wide ban enforcement at login. See docs/ARCHITECTURE.md.
+  shared-directory: "../../CoastPunishments/data/punishments"
+  names-file: "../../CoastPunishments/data/names.yml"
+health:
+  ping-seconds: 10

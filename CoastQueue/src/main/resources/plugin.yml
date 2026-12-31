@@ -1,0 +1,24 @@
+name: CoastQueue
+version: 1.0.0
+main: com.coastmc.queue.QueuePlugin
+api-version: '1.21'
+author: CoastMC
+description: CoastMC CoastQueue.
+depend:
+  - CoastCore
+commands:
+  queue:
+    description: Queue controls (proxy-backed)
+    permission: coast.queue.use
+    usage: /queue <join|leave|status|list> [group]
+  queuemenu:
+    description: Queue menu
+    permission: coast.queue.use
+    usage: /queuemenu
+permissions:
+  coast.queue.use:
+    default: true
+  coast.queue.priority:
+    default: false
+  coast.queue.vip:
+    default: false

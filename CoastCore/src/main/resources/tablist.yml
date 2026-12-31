@@ -1,0 +1,13 @@
+config-version: 1
+layouts:
+  default:
+    header:
+      - ""
+      - "<#A855F7><bold>CoastMC</bold>"
+      - "<gray>%server_name%</gray>"
+      - ""
+    footer:
+      - ""
+      - "<gray>Online: <white>%network_online%</white> | <white>%server_online%</white> on this server</gray>"
+      - "<#A855F7>play.coastmc.gg</#A855F7>"
+      - ""

@@ -1,0 +1,16 @@
+name: CoastHolograms
+version: 1.0.0
+main: com.coastmc.holograms.HologramsPlugin
+api-version: '1.21'
+author: CoastMC
+description: CoastMC CoastHolograms.
+depend:
+  - CoastCore
+commands:
+  hologram:
+    description: Hologram administration
+    permission: coast.holograms.admin
+    usage: /hologram <create|remove|list|reload> ...
+permissions:
+  coast.holograms.admin:
+    default: op

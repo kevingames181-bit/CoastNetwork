@@ -1,0 +1,26 @@
+name: CoastTrialX
+version: 1.0.0
+main: com.coastmc.trialx.TrialXPlugin
+api-version: '1.21'
+author: CoastMC
+description: CoastMC CoastTrialX.
+depend:
+  - CoastCore
+softdepend:
+  - CoastStatistics
+  - CoastCosmetics
+commands:
+  trialx:
+    description: TrialX arena duels
+    permission: coast.trialx.use
+    usage: /trialx <join|leave|status|skipvote|forcestart|stop|reload>
+
+permissions:
+  coast.trialx.use:
+    default: true
+  coast.trialx.admin:
+    default: op
+  coast.trialx.priority:
+    default: false
+  coast.trialx.vote.weight:
+    default: false

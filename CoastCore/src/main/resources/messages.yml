@@ -1,0 +1,10 @@
+config-version: 1
+join-message:
+  enabled: true
+  format: "<gray><#C084FC>%player_name%</#C084FC> joined the network.</gray>"
+leave-message:
+  enabled: true
+  format: "<gray><#C084FC>%player_name%</#C084FC> left the network.</gray>"
+death-messages:
+  enabled: true
+  format: ""

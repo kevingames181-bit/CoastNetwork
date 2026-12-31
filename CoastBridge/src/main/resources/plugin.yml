@@ -1,0 +1,20 @@
+name: CoastBridge
+version: 1.0.0
+main: com.coastmc.bridge.BridgePlugin
+api-version: '1.21'
+author: CoastMC
+description: CoastMC CoastBridge.
+depend:
+  - CoastCore
+commands:
+  bridge:
+    description: Proxy bridge diagnostics
+    permission: coast.bridge.use
+    usage: /bridge <status|servers|refresh|broadcast <msg>|alert <msg>>
+permissions:
+  coast.bridge.use:
+    default: true
+  coast.bridge.admin:
+    default: op
+  coast.admin.broadcast:
+    default: op

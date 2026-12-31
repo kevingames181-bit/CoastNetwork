@@ -1,0 +1,30 @@
+name: CoastServerManager
+version: 1.0.0
+main: com.coastmc.servermanager.ServerManagerPlugin
+api-version: '1.21'
+author: CoastMC
+description: CoastMC CoastServerManager.
+depend:
+  - CoastCore
+commands:
+  servermanager:
+    description: Server management
+    permission: coast.servermanager.list
+    usage: /servermanager <list|info|register|unregister|start|stop|restart|status|reload>
+permissions:
+  coast.servermanager.list:
+    default: op
+  coast.servermanager.info:
+    default: op
+  coast.servermanager.register:
+    default: op
+  coast.servermanager.unregister:
+    default: op
+  coast.servermanager.start:
+    default: op
+  coast.servermanager.stop:
+    default: op
+  coast.servermanager.restart:
+    default: op
+  coast.servermanager.status:
+    default: op

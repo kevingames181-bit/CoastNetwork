@@ -1,0 +1,48 @@
+name: CoastPlayer
+version: 1.0.0
+main: com.coastmc.player.PlayerPlugin
+api-version: '1.21'
+author: CoastMC
+description: CoastMC CoastPlayer.
+depend:
+  - CoastCore
+softdepend:
+  - CoastChat
+commands:
+  whois:
+    description: Inspect a player profile
+    permission: coast.player.whois
+    usage: /whois <player>
+  seen:
+    description: When a player was last seen
+    permission: coast.player.seen
+    usage: /seen <player>
+  find:
+    description: Find a player
+    permission: coast.player.find
+    usage: /find <player>
+  playtime:
+    description: Playtime
+    permission: coast.player.playtime
+    usage: /playtime [player]
+  settings:
+    description: Your settings
+    permission: coast.player.settings
+    usage: /settings
+  coasthelp:
+    description: CoastMC help
+    permission: coast.player.help
+    usage: /coasthelp
+permissions:
+  coast.player.whois:
+    default: true
+  coast.player.seen:
+    default: true
+  coast.player.find:
+    default: op
+  coast.player.playtime:
+    default: true
+  coast.player.settings:
+    default: true
+  coast.player.help:
+    default: true

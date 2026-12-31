@@ -1,0 +1,46 @@
+# Example Velocity configuration for a local CoastMC network.
+# Copy to proxy/velocity.toml and adjust ports/names. Server names MUST match
+# CoastProxy's servers.yml and each Paper backend's CoastCore server.name.
+config-version = "2.7"
+bind = "0.0.0.0:25565"
+motd = "<#A855F7>CoastMC"
+show-max-players = 900
+online-mode = true
+player-data-mode = "none"
+prevent-client-proxy-connections = false
+announce-forge = false
+kick-existing-players = false
+ping-passthrough = "DISABLED"
+sample-players-in-ping = false
+enable-player-address-logging = true
+
+[servers]
+Lobby-01 = "127.0.0.1:25566"
+Lobby-02 = "127.0.0.1:25567"
+TrialX-01 = "127.0.0.1:25568"
+TrialX-02 = "127.0.0.1:25577"
+Bridge-01 = "127.0.0.1:25569"
+FFA-01 = "127.0.0.1:25570"
+try = [
+    "Lobby-01",
+    "Lobby-02",
+    "Lobby-03"
+]
+
+[forced-hosts]
+"play.example.com" = [
+    "Lobby-01"
+]
+
+[advanced]
+compression-threshold = 256
+compression-level = -1
+login-ratelimit = 3000
+timeout = 5000
+enable-bungee-plugin-message-channel = true
+
+[query]
+enabled = false
+port = 25577
+map = "CoastMC"
+show-plugins = false

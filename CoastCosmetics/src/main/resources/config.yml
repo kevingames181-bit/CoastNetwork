@@ -1,0 +1,51 @@
+config-version: 1
+cosmetics:
+  - id: flame-trail
+    category: PARTICLE_TRAIL
+    display-name: "Flame Trail"
+    permission: ""
+    material: BLAZE_POWDER
+    effect: FLAME
+  - id: heart-trail
+    category: PARTICLE_TRAIL
+    display-name: "Heart Trail"
+    permission: "coast.cosmetics.trail.heart"
+    material: PINK_DYE
+    effect: HEART
+  - id: sparkle-victory
+    category: VICTORY
+    display-name: "Sparkle Victory"
+    permission: ""
+    material: NETHER_STAR
+    effect: FIREWORK
+  - id: crimson-kill
+    category: KILL
+    display-name: "Crimson Kill"
+    permission: "coast.cosmetics.kill.crimson"
+    material: RED_DYE
+    effect: CRIT
+  - id: shadow-death
+    category: DEATH
+    display-name: "Shadow Death"
+    permission: ""
+    material: BLACK_DYE
+    effect: SMOKE
+  - id: frost-projectile
+    category: PROJECTILE
+    display-name: "Frost Projectile"
+    permission: "coast.cosmetics.projectile.frost"
+    material: SNOWBALL
+    effect: SNOWFLAKE
+gadgets:
+  - id: rocket
+    display-name: "Rocket Pack"
+    material: FIREWORK_ROCKET
+    permission: ""
+    cooldown-seconds: 5
+    effect: ROCKET_LAUNCH
+  - id: paintball
+    display-name: "Paintball Gun"
+    material: BLAZE_ROD
+    permission: ""
+    cooldown-seconds: 1
+    effect: PAINTBALL
