@@ -33,6 +33,7 @@ public final class PunishmentsPlugin extends JavaPlugin {
 
     @Override public void onDisable() { if (manager != null) manager.shutdown(); }
 
+    public CoastCorePlugin core() { return core; }
     public PunishmentManager manager() { return manager; }
     public PunishmentCommands commands() { return commands; }
 }

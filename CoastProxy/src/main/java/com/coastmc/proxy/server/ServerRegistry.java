@@ -34,6 +34,7 @@ public final class ServerRegistry {
             wanted.add(e.getKey());
             ServerInfo info = ServerInfo.fromMap(e.getKey(), YamlMaps.getMap(entries, e.getKey()));
             registerVelocity(info);
+            info.setOnline(true);
             servers.put(info.getName(), info);
         }
         for (String existing : new ArrayList<>(servers.keySet())) {
@@ -82,7 +83,6 @@ public final class ServerRegistry {
             proxy.getServer(info.getName()).ifPresent(rs -> {
                 info.setCachedPlayers(rs.getPlayersConnected().size());
                 if (info.getCachedMax() <= 0) info.setCachedMax(rs.getPlayersConnected().size());
-                info.setOnline(true);
             });
         }
     }
@@ -123,12 +123,28 @@ public final class ServerRegistry {
     }
     public int totalPlayers() { return proxy.getPlayerCount(); }
 
-    public Optional<RegisteredServer> chooseInGroup(String group) {
+    public Optional<RegisteredServer> currentInGroup(Player player, String group) {
+        return player.getCurrentServer().map(connection -> connection.getServer())
+                .filter(server -> info(server.getServerInfo().getName()).map(i -> i.getGroup().equalsIgnoreCase(group)).orElse(false));
+    }
+
+    public boolean isGroupOffline(String group) {
+        List<ServerInfo> members = byGroup(group);
+        return !members.isEmpty() && members.stream().noneMatch(ServerInfo::isOnline);
+    }
+
+    public Optional<RegisteredServer> chooseInGroup(String group) { return choose(group, true); }
+
+    public Optional<RegisteredServer> chooseFallback(String group) {
+        return choose(group, true).or(() -> choose(group, false));
+    }
+
+    private Optional<RegisteredServer> choose(String group, boolean onlineOnly) {
         refreshCounts();
         RegisteredServer best = null;
         double bestScore = Double.MAX_VALUE;
         for (ServerInfo info : byGroup(group)) {
-            if (!info.isEnabled() || info.isMaintenance()) continue;
+            if (!info.isEnabled() || info.isMaintenance() || onlineOnly && !info.isOnline()) continue;
             Optional<RegisteredServer> candidate = proxy.getServer(info.getName());
             if (candidate.isEmpty()) continue;
             int players = candidate.get().getPlayersConnected().size();

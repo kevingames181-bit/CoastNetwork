@@ -20,10 +20,10 @@ public final class PunishGui {
             @Override public int size() { return 27; }
             @Override protected void build(GuiContainer gui) {
                 gui.fill(new ItemBuilder(Material.GRAY_STAINED_GLASS_PANE).name(" ").build());
-                gui.set(10, new ItemBuilder(Material.TNT).name("<red>Ban</red>").build(), p -> openDuration(plugin, p, targetName, PunishmentType.BAN, null));
-                gui.set(12, new ItemBuilder(Material.PAPER).name("<gold>Mute</gold>").build(), p -> openDuration(plugin, p, targetName, PunishmentType.MUTE, null));
-                gui.set(14, new ItemBuilder(Material.IRON_BOOTS).name("<yellow>Kick</yellow>").build(), p -> execute(plugin, p, targetName, PunishmentType.KICK, null, ""));
-                gui.set(16, new ItemBuilder(Material.YELLOW_DYE).name("<gray>Warn</gray>").build(), p -> execute(plugin, p, targetName, PunishmentType.WARN, null, ""));
+                if (PunishmentCommands.mayPunish(staff, PunishmentType.BAN, true)) gui.set(10, new ItemBuilder(Material.TNT).name("<red>Ban</red>").build(), p -> openDuration(plugin, p, targetName, PunishmentType.BAN, null));
+                if (PunishmentCommands.mayPunish(staff, PunishmentType.MUTE, true)) gui.set(12, new ItemBuilder(Material.PAPER).name("<gold>Mute</gold>").build(), p -> openDuration(plugin, p, targetName, PunishmentType.MUTE, null));
+                if (PunishmentCommands.mayPunish(staff, PunishmentType.KICK, false)) gui.set(14, new ItemBuilder(Material.IRON_BOOTS).name("<yellow>Kick</yellow>").build(), p -> execute(plugin, p, targetName, PunishmentType.KICK, null, ""));
+                if (PunishmentCommands.mayPunish(staff, PunishmentType.WARN, false)) gui.set(16, new ItemBuilder(Material.YELLOW_DYE).name("<gray>Warn</gray>").build(), p -> execute(plugin, p, targetName, PunishmentType.WARN, null, ""));
             }
         };
         menu.open(staff);
@@ -35,7 +35,7 @@ public final class PunishGui {
             @Override public int size() { return 27; }
             @Override protected void build(GuiContainer gui) {
                 gui.fill(new ItemBuilder(Material.GRAY_STAINED_GLASS_PANE).name(" ").build());
-                gui.set(11, new ItemBuilder(Material.CLOCK).name("<white>Permanent</white>").build(), p -> openReason(plugin, p, targetName, type, null));
+                if (PunishmentCommands.mayPunish(staff, type, false)) gui.set(11, new ItemBuilder(Material.CLOCK).name("<white>Permanent</white>").build(), p -> openReason(plugin, p, targetName, type, null));
                 gui.set(13, new ItemBuilder(Material.CLOCK).name("<white>7 days</white>").build(), p -> openReason(plugin, p, targetName, type, 7L * 24 * 3600 * 1000));
                 gui.set(15, new ItemBuilder(Material.CLOCK).name("<white>30 days</white>").build(), p -> openReason(plugin, p, targetName, type, 30L * 24 * 3600 * 1000));
             }

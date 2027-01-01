@@ -1,7 +1,9 @@
 package com.coastmc.punishments;
 
+import com.coastmc.api.CoastAPI;
 import com.coastmc.api.model.PunishmentType;
 import com.coastmc.api.permission.DurationParser;
+import com.coastmc.api.punishment.PlayerBannedEvent;
 import com.coastmc.core.util.ChatUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
@@ -52,13 +54,19 @@ public final class PunishmentCommands implements CommandExecutor, TabCompleter {
         try { return Bukkit.getOfflinePlayerIfCached(name); } catch (Exception ex) { return null; }
     }
 
-    private boolean punishFromCommand(CommandSender sender, String[] args, PunishmentType type, boolean needsDuration) {
-        String perm = switch (type) {
-            case BAN -> "coast.punish.ban"; case TEMPBAN -> "coast.punish.tempban";
-            case MUTE -> "coast.punish.mute"; case TEMPMUTE -> "coast.punish.tempmute";
-            case KICK -> "coast.punish.kick"; case WARN -> "coast.punish.warn";
+    static boolean mayPunish(CommandSender sender, PunishmentType type, boolean hasDuration) {
+        return switch (type) {
+            case BAN -> sender.hasPermission("coast.punish.ban") || hasDuration && sender.hasPermission("coast.punish.tempban");
+            case TEMPBAN -> sender.hasPermission("coast.punish.tempban");
+            case MUTE -> sender.hasPermission("coast.punish.mute") || hasDuration && sender.hasPermission("coast.punish.tempmute");
+            case TEMPMUTE -> sender.hasPermission("coast.punish.tempmute");
+            case KICK -> sender.hasPermission("coast.punish.kick");
+            case WARN -> sender.hasPermission("coast.punish.warn");
         };
-        if (!sender.hasPermission(perm)) return deny(sender);
+    }
+
+    private boolean punishFromCommand(CommandSender sender, String[] args, PunishmentType type, boolean needsDuration) {
+        if (!mayPunish(sender, type, needsDuration)) return deny(sender);
         if (args.length < 1 || (needsDuration && args.length < 2)) {
             sender.sendMessage(ChatUtil.message("<gray>Usage: /" + type.name().toLowerCase(Locale.ROOT) + " <player>"
                     + (needsDuration ? " <duration>" : "") + " [reason...]</gray>"));
@@ -91,6 +99,7 @@ public final class PunishmentCommands implements CommandExecutor, TabCompleter {
 
     /** Entry point used by the /punish GUI. */
     public void applyPunishment(CommandSender sender, String targetName, PunishmentType type, Long durationMillis, String reason, String evidence) {
+        if (!mayPunish(sender, type, durationMillis != null)) { deny(sender); return; }
         Duration duration = durationMillis == null ? null : Duration.ofMillis(durationMillis);
         plugin.manager().uuidByName(targetName).thenAccept(uuidOpt -> Bukkit.getScheduler().runTask(plugin, () -> {
             if (uuidOpt.isEmpty()) {
@@ -127,6 +136,7 @@ public final class PunishmentCommands implements CommandExecutor, TabCompleter {
                             online.sendMessage(ChatUtil.message("<yellow><bold>Warning</bold></yellow> <gray>" + escape(safeReason) + "</gray>"));
                         }
                     }
+                    if (type.isBan()) CoastAPI.events().publish(new PlayerBannedEvent(targetUuid, targetName));
                     // Notify online staff
                     for (Player staff : Bukkit.getOnlinePlayers())
                         if (staff.hasPermission("coast.punish.history") && !staff.equals(sender))
@@ -196,12 +206,7 @@ public final class PunishmentCommands implements CommandExecutor, TabCompleter {
     private String escape(String s) { return s == null ? "" : s.replace("<", "").replace(">", ""); }
 
     @Override public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
-        if (args.length == 1) {
-            String prefix = args[0].toLowerCase(Locale.ROOT);
-            List<String> out = new ArrayList<>();
-            for (Player p : Bukkit.getOnlinePlayers()) if (p.getName().toLowerCase(Locale.ROOT).startsWith(prefix)) out.add(p.getName());
-            return out;
-        }
+        if (args.length == 1) return plugin.core().profiles().completeNames(sender, args[0]);
         if (args.length == 2 && (command.getName().equalsIgnoreCase("tempban") || command.getName().equalsIgnoreCase("tempmute")))
             return List.of("1h", "1d", "7d", "30d", "90d").stream().filter(s -> s.startsWith(args[1])).toList();
         return List.of();

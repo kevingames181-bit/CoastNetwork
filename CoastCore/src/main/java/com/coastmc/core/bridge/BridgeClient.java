@@ -120,7 +120,7 @@ public final class BridgeClient implements PluginMessageListener {
             case ALERT -> player.sendMessage(ChatUtil.prefix().append(Component.text(decoded.field(0), NamedTextColor.YELLOW)));
             case STATUS_SNAPSHOT -> handleStatus(decoded);
             case QUEUE_POSITION -> handleQueuePosition(player, decoded);
-            case STAFF_CHAT -> handleStaffChat(player, decoded);
+            case STAFF_CHAT -> handleStaffChat(decoded);
             case RELOAD_MODULE -> handleReload(decoded);
             default -> {}
         }
@@ -155,14 +155,16 @@ public final class BridgeClient implements PluginMessageListener {
         } catch (Exception ignored) {}
     }
 
-    private void handleStaffChat(Player player, BridgeMessage message) {
-        boolean allowed = player.hasPermission("coast.staffchat") || player.hasPermission("coast.staff");
-        boolean wantsSpy = plugin.profiles().cached(player.getUniqueId())
-                .map(p -> p.getPreferences().isStaffChatSpy() || player.hasPermission("coast.staffchat.receive.default"))
-                .orElse(player.hasPermission("coast.staffchat"));
-        if (allowed && wantsSpy) {
-            player.sendMessage(ChatUtil.parse("<gray>[Staff]</gray> <#C084FC>" + escape(message.field(0)) + "</#C084FC><gray>: " + escape(message.field(1)) + "</gray>"));
-        }
+    private void handleStaffChat(BridgeMessage message) {
+        Component line = ChatUtil.parse("<gray>[Staff]</gray> <#C084FC>" + escape(message.field(0)) + "</#C084FC><gray>: </gray>")
+                .append(Component.text(message.field(1)));
+        for (Player staff : Bukkit.getOnlinePlayers()) if (receivesStaffChat(staff)) staff.sendMessage(line);
+    }
+
+    public boolean receivesStaffChat(Player player) {
+        if (!player.hasPermission("coast.staffchat")) return false;
+        return player.hasPermission("coast.staffchat.receive.default") || plugin.profiles().cached(player.getUniqueId())
+                .map(p -> p.getPreferences().isStaffChatSpy()).orElse(false);
     }
 
     private void handleReload(BridgeMessage message) {

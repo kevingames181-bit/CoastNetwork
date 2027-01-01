@@ -37,7 +37,11 @@ public final class PlayerProxyCommands {
         @Override public void execute(Invocation invocation) {
             Player player = asPlayer(invocation);
             if (player == null) return;
-            holder.registry().chooseInGroup(holder.config().fallbackGroup()).ifPresentOrElse(server -> {
+            if (holder.registry().currentInGroup(player, holder.config().fallbackGroup()).isPresent()) {
+                player.sendMessage(ProxyMessages.info("You are already in the lobby."));
+                return;
+            }
+            holder.registry().chooseFallback(holder.config().fallbackGroup()).ifPresentOrElse(server -> {
                 player.createConnectionRequest(server).connectWithIndication().whenComplete((ok, err) -> {
                     if (ok == null || !ok) player.sendMessage(ProxyMessages.error("No lobby is available right now."));
                 });
@@ -72,6 +76,7 @@ public final class PlayerProxyCommands {
                 holder.proxy().getPlayer(player.getUniqueId()).ifPresent(p -> {
                     List<String> outcome = holder.queueManager().transferOrQueue(p, target, true);
                     if (outcome.contains("queued")) player.sendMessage(ProxyMessages.info("That group is full — you have been queued."));
+                    else if (outcome.contains("offline")) player.sendMessage(ProxyMessages.error(target + " is offline right now."));
                     else if (outcome.contains("unavailable")) player.sendMessage(ProxyMessages.error("Unknown server/group: " + target));
                 });
             }
@@ -109,6 +114,7 @@ public final class PlayerProxyCommands {
                     Player player = asPlayer(invocation);
                     if (player == null) return;
                     if (args.length < 2) { player.sendMessage(ProxyMessages.error("Usage: /queue join <group>")); return; }
+                    if (holder.queueManager().alreadyThere(player, args[1])) return;
                     if (!holder.queueManager().enqueue(player, args[1]))
                         player.sendMessage(ProxyMessages.error("No queue exists for: " + args[1]));
                 }

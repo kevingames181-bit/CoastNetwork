@@ -5,6 +5,7 @@ import com.coastmc.api.model.PlayerProfile;
 import com.coastmc.api.profile.ProfileService;
 import com.coastmc.api.storage.YamlMaps;
 import org.bukkit.Bukkit;
+import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -26,6 +27,28 @@ public final class ProfileManager implements ProfileService {
 
     /** Extra modules (e.g. staff vanish) register rules: true means the viewer should not see the target. */
     public void registerHideRule(BiPredicate<Player, Player> rule) { hideRules.add(rule); }
+
+    public boolean hiddenFrom(CommandSender viewer, Player target) {
+        if (!(viewer instanceof Player player) || player.equals(target)) return false;
+        for (BiPredicate<Player, Player> rule : hideRules) {
+            try { if (rule.test(player, target)) return true; }
+            catch (Exception ignored) {}
+        }
+        return false;
+    }
+
+    public Player visiblePlayer(CommandSender viewer, String name) {
+        Player player = Bukkit.getPlayerExact(name);
+        return player == null || hiddenFrom(viewer, player) ? null : player;
+    }
+
+    public List<String> completeNames(CommandSender sender, String prefix) {
+        String lower = prefix.toLowerCase(Locale.ROOT);
+        List<String> out = new ArrayList<>();
+        for (Player player : Bukkit.getOnlinePlayers())
+            if (player.getName().toLowerCase(Locale.ROOT).startsWith(lower) && !hiddenFrom(sender, player)) out.add(player.getName());
+        return out;
+    }
 
     public String serverName() {
         String configured = plugin.getConfig().getString("server.name", "");
@@ -65,11 +88,12 @@ public final class ProfileManager implements ProfileService {
         });
     }
 
-    private void updateNameIndex(PlayerProfile profile) {
+    private synchronized void updateNameIndex(PlayerProfile profile) {
         try {
             Map<String, Object> names = CoastAPI.storage().loadSync("names");
-            names.put(profile.getUsername().toLowerCase(Locale.ROOT), profile.getUuid().toString());
-            CoastAPI.storage().save("names", names);
+            String uuid = profile.getUuid().toString();
+            if (uuid.equals(names.put(profile.getUsername().toLowerCase(Locale.ROOT), uuid))) return;
+            CoastAPI.storage().saveSync("names", names);
         } catch (Exception ex) {
             plugin.getLogger().warning("Failed to update name index: " + ex.getMessage());
         }
@@ -148,14 +172,7 @@ public final class ProfileManager implements ProfileService {
                     .map(p -> !p.getPreferences().isPlayerVisibility()).orElse(false);
             for (Player target : online) {
                 if (viewer.equals(target)) continue;
-                boolean targetHidden = cached(target.getUniqueId())
-                        .map(p -> !p.getPreferences().isPlayerVisibility()).orElse(false);
-                boolean ruleHides = false;
-                for (BiPredicate<Player, Player> rule : hideRules) {
-                    try { if (rule.test(viewer, target)) { ruleHides = true; break; } }
-                    catch (Exception ignored) {}
-                }
-                if (viewerHidesAll || targetHidden || ruleHides) viewer.hidePlayer(plugin, target);
+                if (viewerHidesAll || hiddenFrom(viewer, target)) viewer.hidePlayer(plugin, target);
                 else viewer.showPlayer(plugin, target);
             }
         }

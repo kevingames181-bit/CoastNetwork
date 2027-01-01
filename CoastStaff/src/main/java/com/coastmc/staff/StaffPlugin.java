@@ -1,5 +1,7 @@
 package com.coastmc.staff;
 
+import com.coastmc.api.CoastAPI;
+import com.coastmc.api.punishment.PlayerBannedEvent;
 import com.coastmc.core.CoastCorePlugin;
 import org.bukkit.Bukkit;
 import org.bukkit.command.PluginCommand;
@@ -23,6 +25,10 @@ public final class StaffPlugin extends JavaPlugin {
             if (cmd != null) { cmd.setExecutor(commands); cmd.setTabCompleter(commands); }
         }
         Bukkit.getPluginManager().registerEvents(new StaffListener(this), this);
+        CoastAPI.events().register(PlayerBannedEvent.class, event -> {
+            manager.onBanned(event.uuid());
+            manager.announceBan(event.uuid());
+        });
         if (core != null) {
             core.profiles().registerHideRule((viewer, target) ->
                     manager.isVanished(target.getUniqueId()) && !viewer.equals(target)
@@ -33,5 +39,6 @@ public final class StaffPlugin extends JavaPlugin {
     }
 
     @Override public void onDisable() { if (manager != null) manager.shutdown(); }
+    java.util.List<String> names(org.bukkit.command.CommandSender sender, String prefix) { return core.profiles().completeNames(sender, prefix); }
     public StaffManager manager() { return manager; }
 }

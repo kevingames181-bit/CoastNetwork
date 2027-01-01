@@ -79,7 +79,7 @@ public final class ConnectionListener {
         boolean usable = info.map(i -> i.isEnabled() && !i.isMaintenance()).orElse(true)
                 && proxy.getServer(initial.getServerInfo().getName()).isPresent();
         if (!usable) {
-            registry.chooseInGroup(config.fallbackGroup()).ifPresent(event::setInitialServer);
+            registry.chooseFallback(config.fallbackGroup()).ifPresent(event::setInitialServer);
         }
     }
 
@@ -112,12 +112,14 @@ public final class ConnectionListener {
 
     @Subscribe
     public void onKicked(KickedFromServerEvent event) {
-        Player player = event.getPlayer();
+        if (event.kickedDuringServerConnect() && event.getPlayer().getCurrentServer().isPresent()) return;
         // Backend crashed or kicked us: try the fallback lobby group automatically.
-        registry.chooseInGroup(config.fallbackGroup()).ifPresent(fallback -> {
+        Component text = event.getServerKickReason()
+                .map(reason -> ProxyMessages.info("You were moved to a lobby: ").append(reason))
+                .orElseGet(() -> ProxyMessages.info("That server went offline — moving you to a lobby."));
+        registry.chooseFallback(config.fallbackGroup()).ifPresent(fallback -> {
             if (!fallback.getServerInfo().getName().equals(event.getServer().getServerInfo().getName())) {
-                event.setResult(KickedFromServerEvent.RedirectPlayer.create(fallback,
-                        ProxyMessages.info("That server went offline — moving you to a lobby.")));
+                event.setResult(KickedFromServerEvent.RedirectPlayer.create(fallback, text));
             }
         });
     }
@@ -125,7 +127,7 @@ public final class ConnectionListener {
     @Subscribe
     public void onDisconnect(DisconnectEvent event) {
         Player player = event.getPlayer();
-        queueManager.queues().removePlayer(player.getUniqueId());
+        queueManager.forget(player.getUniqueId());
         sessions.end(player.getUniqueId());
     }
 }

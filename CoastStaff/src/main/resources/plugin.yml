@@ -6,21 +6,24 @@ author: CoastMC
 description: CoastMC CoastStaff.
 depend:
   - CoastCore
+softdepend:
+  - LuckPerms
 commands:
   staff:
     description: Toggle staff mode / list staff
     permission: coast.staff.staffmode
     usage: /staff [list]
   staffchat:
-    description: Staff chat
+    description: Send a staff message, or toggle staff chat without one
     permission: coast.staffchat
-    usage: /staffchat <message>
+    usage: /staffchat [message]
+    aliases: [sc]
   vanish:
     description: Toggle vanish
     permission: coast.staff.vanish
     usage: /vanish [player]
   freeze:
-    description: Freeze a player
+    description: Freeze or unfreeze a player (unfreezing also works while they are offline)
     permission: coast.staff.freeze
     usage: /freeze <player>
   invsee:
@@ -65,6 +68,8 @@ permissions:
   coast.staffchat:
     default: op
   coast.staff.vanish:
+    default: op
+  coast.staff.vanish.others:
     default: op
   coast.staff.freeze:
     default: op

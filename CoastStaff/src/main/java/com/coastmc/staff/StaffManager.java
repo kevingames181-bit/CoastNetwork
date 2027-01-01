@@ -13,6 +13,7 @@ import org.bukkit.*;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.metadata.FixedMetadataValue;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
@@ -22,7 +23,11 @@ import org.bukkit.util.io.BukkitObjectOutputStream;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Staff state: vanish, freeze, staff mode (with inventory snapshot persistence
@@ -36,13 +41,20 @@ public final class StaffManager {
 
     private final Set<UUID> vanished = ConcurrentHashMap.newKeySet();
     private final Set<UUID> frozen = ConcurrentHashMap.newKeySet();
+    private final Set<UUID> staffChatOn = ConcurrentHashMap.newKeySet();
     private final Map<UUID, PlayerStateSnapshot> staffModeSnapshots = new ConcurrentHashMap<>();
     private final Map<UUID, PlayerStateSnapshot> pendingRestore = new ConcurrentHashMap<>();
-    private final Object logLock = new Object();
+    private final NamespacedKey staffChatCookie;
+    private final ExecutorService logWriter = Executors.newSingleThreadExecutor();
+    private final NetworkSync network;
+    private final ChatKeys chatKeys;
 
     public StaffManager(StaffPlugin plugin, CoastCorePlugin core, StorageProvider storage) {
         this.plugin = plugin; this.core = core; this.storage = storage;
         this.itemKey = new NamespacedKey(plugin, "staff_item");
+        this.staffChatCookie = new NamespacedKey(plugin, "staffchat");
+        this.network = Bukkit.getPluginManager().isPluginEnabled("LuckPerms") ? new NetworkSync(plugin, this::onStoredFreeze, this::onBannedElsewhere) : null;
+        this.chatKeys = new ChatKeys(plugin);
         loadPending();
     }
 
@@ -54,12 +66,20 @@ public final class StaffManager {
     public boolean toggleVanish(Player target) {
         boolean now = !vanished.contains(target.getUniqueId());
         if (now) vanished.add(target.getUniqueId()); else vanished.remove(target.getUniqueId());
+        markVanished(target, now);
         for (Player viewer : Bukkit.getOnlinePlayers()) {
             if (viewer.equals(target)) continue;
             boolean canSee = viewer.hasPermission("coast.staff.see-vanished");
             if (now && !canSee) viewer.hidePlayer(plugin, target); else viewer.showPlayer(plugin, target);
         }
+        if (core != null) core.profiles().refreshVisibility();
+        if (!now) chatKeys.resend(target);
         return now;
+    }
+
+    private void markVanished(Player target, boolean on) {
+        if (on) target.setMetadata("vanished", new FixedMetadataValue(plugin, true));
+        else target.removeMetadata("vanished", plugin);
     }
 
     public void applyVanishForJoiner(Player joiner) {
@@ -75,9 +95,50 @@ public final class StaffManager {
 
     // ---------- freeze ----------
     public boolean toggleFreeze(Player target) {
-        if (frozen.contains(target.getUniqueId())) { frozen.remove(target.getUniqueId()); return false; }
-        frozen.add(target.getUniqueId());
-        return true;
+        boolean now = !frozen.contains(target.getUniqueId());
+        if (now) frozen.add(target.getUniqueId()); else frozen.remove(target.getUniqueId());
+        storeFreeze(target.getUniqueId(), now);
+        return now;
+    }
+
+    private CompletableFuture<Boolean> storeFreeze(UUID uuid, boolean on) {
+        if (network == null) return CompletableFuture.completedFuture(false);
+        return network.set(uuid, on).exceptionally(ex -> {
+            plugin.getLogger().warning("Could not store the freeze of " + uuid + ": " + ex.getMessage());
+            return false;
+        });
+    }
+
+    public CompletableFuture<Boolean> unfreezeElsewhere(String name) {
+        if (network == null) return CompletableFuture.completedFuture(false);
+        return network.uuidOf(name).thenCompose(uuid ->
+                uuid == null ? CompletableFuture.completedFuture(false) : storeFreeze(uuid, false));
+    }
+
+    public void onBanned(UUID uuid) {
+        frozen.remove(uuid);
+        storeFreeze(uuid, false);
+    }
+
+    public void announceBan(UUID uuid) { if (network != null) network.announceBan(uuid); }
+
+    private void onBannedElsewhere(UUID uuid) {
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            Player player = Bukkit.getPlayer(uuid);
+            if (player != null) player.kick(ChatUtil.parse("<red>You are banned from CoastMC.</red>"));
+        });
+    }
+
+    public void restoreFreeze(Player player) {
+        if (network == null || !network.isFrozen(player.getUniqueId())) return;
+        frozen.add(player.getUniqueId());
+        player.sendMessage(ChatUtil.message("<red>You are still frozen by staff.</red>"));
+    }
+
+    private void onStoredFreeze(UUID uuid, boolean on) {
+        Player player = Bukkit.getPlayer(uuid);
+        if (player == null || !(on ? frozen.add(uuid) : frozen.remove(uuid))) return;
+        player.sendMessage(ChatUtil.message(on ? "<red>You have been frozen by staff.</red>" : "<green>You have been unfrozen.</green>"));
     }
 
     // ---------- staff mode ----------
@@ -85,7 +146,9 @@ public final class StaffManager {
 
     public boolean enterStaffMode(Player player) {
         if (inStaffMode(player.getUniqueId())) return false;
-        staffModeSnapshots.put(player.getUniqueId(), PlayerStateSnapshot.capture(player));
+        PlayerStateSnapshot before = PlayerStateSnapshot.capture(player);
+        staffModeSnapshots.put(player.getUniqueId(), before);
+        savePending(player.getUniqueId(), before);
         player.getInventory().clear();
         player.getInventory().setArmorContents(new ItemStack[4]);
         giveStaffItem(player, "teleport");
@@ -119,10 +182,16 @@ public final class StaffManager {
 
     public boolean exitStaffMode(Player player) {
         PlayerStateSnapshot snapshot = staffModeSnapshots.remove(player.getUniqueId());
-        if (snapshot != null) { snapshot.restore(player); return true; }
-        PlayerStateSnapshot pending = pendingRestore.remove(player.getUniqueId());
-        if (pending != null) { pending.restore(player); clearPending(player.getUniqueId()); return true; }
-        return false;
+        if (snapshot == null) snapshot = pendingRestore.remove(player.getUniqueId());
+        if (snapshot == null) return false;
+        restoreAndForget(player, snapshot);
+        return true;
+    }
+
+    private void restoreAndForget(Player player, PlayerStateSnapshot snapshot) {
+        snapshot.restore(player);
+        player.saveData();
+        clearPending(player.getUniqueId());
     }
 
     /** Called on quit: persist the pre-staffmode inventory so the next join can restore it. */
@@ -134,7 +203,9 @@ public final class StaffManager {
             pendingRestore.put(uuid, snapshot);
         }
         vanished.remove(uuid);
+        markVanished(player, false);
         frozen.remove(uuid);
+        staffChatOn.remove(uuid);
     }
 
     public void checkPendingRestore(Player player) {
@@ -142,9 +213,8 @@ public final class StaffManager {
         PlayerStateSnapshot pending = pendingRestore.remove(uuid);
         if (pending == null) return;
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
-            if (!player.isOnline()) return;
-            pending.restore(player);
-            clearPending(uuid);
+            if (!player.isOnline()) { pendingRestore.putIfAbsent(uuid, pending); return; }
+            restoreAndForget(player, pending);
             player.sendMessage(ChatUtil.message("<gray>Your staff-mode inventory from your last session has been restored.</gray>"));
             log("staffmode-restore", player.getName(), player.getName(), "Restored inventory after disconnect during staff mode");
         }, 20L);
@@ -256,14 +326,35 @@ public final class StaffManager {
     }
 
     // ---------- staff chat ----------
+    public boolean inStaffChat(UUID uuid) { return staffChatOn.contains(uuid); }
+
+    public boolean toggleStaffChat(Player player) {
+        boolean now = !staffChatOn.contains(player.getUniqueId());
+        setStaffChat(player, now);
+        return now;
+    }
+
+    public void setStaffChat(Player player, boolean on) {
+        if (on) staffChatOn.add(player.getUniqueId()); else staffChatOn.remove(player.getUniqueId());
+        player.storeCookie(staffChatCookie, new byte[]{(byte) (on ? 1 : 0)});
+    }
+
+    public void restoreStaffChat(Player player) {
+        if (!player.hasPermission("coast.staffchat")) return;
+        player.retrieveCookie(staffChatCookie).thenAccept(data -> {
+            if (data == null || data.length != 1 || data[0] != 1) return;
+            Bukkit.getScheduler().runTask(plugin, () -> {
+                if (!player.isOnline() || !staffChatOn.add(player.getUniqueId())) return;
+                player.sendMessage(ChatUtil.message("<gray>Staff chat is still <green>ON</green>.</gray>"));
+            });
+        });
+    }
+
     public void staffChat(Player sender, String message) {
         Component line = ChatUtil.parse("<gray>[Staff]</gray> <#C084FC>" + escape(sender.getName()) + "</#C084FC><gray>: </gray>")
                 .append(Component.text(message));
         for (Player p : Bukkit.getOnlinePlayers()) {
-            if (!p.hasPermission("coast.staffchat")) continue;
-            boolean spy = core.profiles().cached(p.getUniqueId())
-                    .map(pr -> pr.getPreferences().isStaffChatSpy()).orElse(false);
-            if (p.equals(sender) || spy || p.hasPermission("coast.staffchat.receive.default")) p.sendMessage(line);
+            if (p.equals(sender) || core.bridgeClient().receivesStaffChat(p)) p.sendMessage(line);
         }
         log("staffchat", sender.getName(), "", message);
         core.bridgeClient().staffChat(sender, message);
@@ -273,13 +364,14 @@ public final class StaffManager {
         Component line = ChatUtil.prefix()
                 .append(Component.text("[ALERT] " + message, net.kyori.adventure.text.format.NamedTextColor.YELLOW));
         for (Player p : Bukkit.getOnlinePlayers()) p.sendMessage(line);
-        core.bridgeClient().send(sender, BridgeMessage.of(BridgeMessageType.ALERT, message));
+        core.bridgeClient().send(sender, BridgeMessage.of(BridgeMessageType.ALERT, message, "other-servers"));
         log("alert", sender.getName(), "", message);
     }
 
     // ---------- log ----------
     public void log(String action, String actor, String target, String detail) {
-        synchronized (logLock) {
+        long time = System.currentTimeMillis();
+        logWriter.execute(() -> {
             try {
                 Map<String, Object> data = storage.loadSync("staff-log");
                 List<Object> entries = new ArrayList<>();
@@ -289,20 +381,20 @@ public final class StaffManager {
                 entry.put("actor", actor == null ? "Console" : actor);
                 entry.put("target", target == null ? "" : target);
                 entry.put("detail", detail == null ? "" : detail);
-                entry.put("time", System.currentTimeMillis());
+                entry.put("time", time);
                 entry.put("server", core.profiles().serverName());
                 entries.add(entry);
                 while (entries.size() > 1000) entries.remove(0);
                 data.put("entries", entries);
-                storage.save("staff-log", data);
+                storage.saveSync("staff-log", data);
             } catch (Exception ex) {
                 plugin.getLogger().warning("Staff log failed: " + ex.getMessage());
             }
-        }
+        });
     }
 
     public List<Map<String, Object>> historyFor(String name) {
-        synchronized (logLock) {
+        return CompletableFuture.supplyAsync(() -> {
             List<Map<String, Object>> out = new ArrayList<>();
             try {
                 Map<String, Object> data = storage.loadSync("staff-log");
@@ -318,11 +410,13 @@ public final class StaffManager {
             } catch (Exception ignored) {}
             Collections.reverse(out);
             return out;
-        }
+        }, logWriter).join();
     }
 
     public void shutdown() {
         for (Map.Entry<UUID, PlayerStateSnapshot> e : staffModeSnapshots.entrySet()) savePending(e.getKey(), e.getValue());
+        logWriter.shutdown();
+        try { logWriter.awaitTermination(5, TimeUnit.SECONDS); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
         storage.shutdown();
     }
 

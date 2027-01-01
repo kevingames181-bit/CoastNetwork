@@ -57,17 +57,22 @@ public final class PlayerCommands implements CommandExecutor, TabCompleter {
         sender.sendMessage(ChatUtil.message(sb.toString()));
     }
 
+    private boolean mayLocate(CommandSender sender) {
+        return sender.hasPermission("coast.player.find") || sender.hasPermission("coast.staff.see-vanished");
+    }
+
     private void whois(CommandSender sender, String name) {
-        Player online = Bukkit.getPlayerExact(name);
+        Player online = core.profiles().visiblePlayer(sender, name);
+        boolean secret = online == null && Bukkit.getPlayerExact(name) != null;
         core.profiles().byName(name).thenAccept(opt -> Bukkit.getScheduler().runTask(plugin, () -> {
             if (opt.isEmpty() && online == null) { sender.sendMessage(ChatUtil.message("<red>Player not found: " + name + "</red>")); return; }
             PlayerProfile pr = opt.orElseGet(() -> new PlayerProfile(online.getUniqueId(), online.getName()));
             String rank = "Default";
             var ranks = core.tab().rankProvider();
             if (ranks != null && online != null) try { rank = ranks.primaryGroup(online); } catch (Exception ignored) {}
-            String where = online != null ? ("on this server at " + online.getLocation().getBlockX() + ", "
-                    + online.getLocation().getBlockY() + ", " + online.getLocation().getBlockZ())
-                    : (pr.getCurrentServer().isBlank() ? "offline" : "last on " + pr.getCurrentServer());
+            String where = online != null ? "on this server" + (mayLocate(sender) ? " at " + online.getLocation().getBlockX() + ", "
+                    + online.getLocation().getBlockY() + ", " + online.getLocation().getBlockZ() : "")
+                    : (secret || pr.getCurrentServer().isBlank() ? "offline" : "last on " + pr.getCurrentServer());
             sender.sendMessage(ChatUtil.message("<gray>------ <#C084FC>" + escape(pr.getUsername()) + "</#C084FC> ------"
                     + "\n<gray>UUID: <white>" + pr.getUuid() + "</white></gray>"
                     + "\n<gray>Rank: <white>" + rank + "</white></gray>"
@@ -80,7 +85,7 @@ public final class PlayerCommands implements CommandExecutor, TabCompleter {
     }
 
     private void seen(CommandSender sender, String name) {
-        Player online = Bukkit.getPlayerExact(name);
+        Player online = core.profiles().visiblePlayer(sender, name);
         if (online != null) { sender.sendMessage(ChatUtil.message("<gray>" + name + " is currently online.</gray>")); return; }
         core.profiles().byName(name).thenAccept(opt -> Bukkit.getScheduler().runTask(plugin, () -> {
             if (opt.isEmpty()) { sender.sendMessage(ChatUtil.message("<red>Player not found: " + name + "</red>")); return; }
@@ -90,7 +95,8 @@ public final class PlayerCommands implements CommandExecutor, TabCompleter {
     }
 
     private void find(CommandSender sender, String name) {
-        Player online = Bukkit.getPlayerExact(name);
+        Player online = core.profiles().visiblePlayer(sender, name);
+        boolean secret = online == null && Bukkit.getPlayerExact(name) != null;
         if (online != null) {
             var l = online.getLocation();
             sender.sendMessage(ChatUtil.message("<gray>" + name + " is on this server at "
@@ -100,7 +106,7 @@ public final class PlayerCommands implements CommandExecutor, TabCompleter {
         var status = core.bridgeClient().statusSnapshot();
         core.profiles().byName(name).thenAccept(opt -> Bukkit.getScheduler().runTask(plugin, () -> {
             if (opt.isEmpty()) { sender.sendMessage(ChatUtil.message("<red>Player not found: " + name + "</red>")); return; }
-            String server = opt.get().getCurrentServer();
+            String server = secret ? "" : opt.get().getCurrentServer();
             sender.sendMessage(ChatUtil.message("<gray>" + escape(name) + " is not on this server."
                     + (server.isBlank() ? " (offline)" : " Last profile server: " + server + ".")
                     + (status.isEmpty() ? "" : " (proxy snapshot available with " + status.size() + " servers)") + "</gray>"));
@@ -110,12 +116,6 @@ public final class PlayerCommands implements CommandExecutor, TabCompleter {
     private String escape(String s) { return s == null ? "" : s.replace("<", "").replace(">", ""); }
 
     @Override public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
-        if (args.length == 1) {
-            String prefix = args[0].toLowerCase(Locale.ROOT);
-            List<String> out = new ArrayList<>();
-            for (Player p : Bukkit.getOnlinePlayers()) if (p.getName().toLowerCase(Locale.ROOT).startsWith(prefix)) out.add(p.getName());
-            return out;
-        }
-        return List.of();
+        return args.length == 1 ? core.profiles().completeNames(sender, args[0]) : List.of();
     }
 }

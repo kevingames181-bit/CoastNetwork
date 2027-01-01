@@ -55,7 +55,7 @@ public final class CosmeticsListener implements Listener {
         }, 1L, 2L);
     }
 
-    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    @EventHandler(priority = EventPriority.HIGH)
     public void onInteract(PlayerInteractEvent event) {
         if (!event.getAction().isRightClick()) return;
         String gadgetId = plugin.manager().gadgetIdOf(event.getItem());

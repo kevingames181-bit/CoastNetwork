@@ -14,6 +14,7 @@ import com.velocitypowered.api.proxy.ProxyServer;
 import com.velocitypowered.api.proxy.ServerConnection;
 import com.velocitypowered.api.proxy.server.RegisteredServer;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 
 import java.util.*;
 
@@ -42,7 +43,10 @@ public final class ProxyBridgeListener {
     @Subscribe
     public void onPluginMessage(PluginMessageEvent event) {
         if (!event.getIdentifier().getId().equals("coast:main")) return;
-        if (!(event.getSource() instanceof ServerConnection connection)) return;
+        if (!(event.getSource() instanceof ServerConnection connection)) {
+            event.setResult(PluginMessageEvent.ForwardResult.handled());
+            return;
+        }
         Player sender = connection.getPlayer();
         BridgeMessage message;
         try {
@@ -76,7 +80,9 @@ public final class ProxyBridgeListener {
                 String uuidText = message.field(0);
                 String group = message.field(2);
                 if (isSelfOrStaff(sender, uuidText)) {
-                    proxy.getPlayer(UUID.fromString(uuidText)).ifPresent(player -> queueManager.enqueue(player, group));
+                    proxy.getPlayer(UUID.fromString(uuidText)).ifPresent(player -> {
+                        if (!queueManager.alreadyThere(player, group)) queueManager.enqueue(player, group);
+                    });
                 }
             }
             case QUEUE_LEAVE -> queueManager.leave(UUID.fromString(message.field(0)), message.field(1));
@@ -85,8 +91,11 @@ public final class ProxyBridgeListener {
             case STAFF_CHAT -> relayStaffChat(sender, connection, message);
             case BROADCAST, ALERT -> {
                 if (sender.hasPermission("coast.admin.broadcast") || sender.hasPermission("coast.staff.alert")) {
-                    Component text = ProxyMessages.prefix().append(Component.text(message.field(0)));
-                    proxy.getAllPlayers().forEach(p -> p.sendMessage(text));
+                    Component text = ProxyMessages.prefix().append(message.type() == BridgeMessageType.ALERT
+                            ? Component.text("[ALERT] " + message.field(0), NamedTextColor.YELLOW) : Component.text(message.field(0)));
+                    boolean skipOrigin = message.field(1).equals("other-servers");
+                    for (Player p : proxy.getAllPlayers())
+                        if (!skipOrigin || !connection.getServer().getPlayersConnected().contains(p)) p.sendMessage(text);
                 }
             }
             case KICK_REQUEST -> {
@@ -120,6 +129,7 @@ public final class ProxyBridgeListener {
         proxy.getPlayer(sender.getUniqueId()).ifPresent(player -> {
             List<String> outcome = queueManager.transferOrQueue(player, target, "GROUP".equalsIgnoreCase(kind));
             if (outcome.contains("queued")) player.sendMessage(ProxyMessages.info("Target is full — you have been queued."));
+            else if (outcome.contains("offline")) player.sendMessage(ProxyMessages.error("That server is offline right now."));
             else if (outcome.contains("unavailable")) player.sendMessage(ProxyMessages.error("That server/group is currently unavailable."));
         });
     }

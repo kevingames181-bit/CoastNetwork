@@ -57,16 +57,16 @@ Proxy-level (Velocity) commands are listed at the end.
 | CoastStaff | `/alert` | Network alert | `coast.staff.alert` | `/alert <message>` |
 | CoastStaff | `/clearchat` | Clear chat | `coast.staff.clearchat` | `/clearchat` |
 | CoastStaff | `/endersee` | View a player's ender chest | `coast.staff.endersee` | `/endersee <player>` |
-| CoastStaff | `/freeze` | Freeze a player | `coast.staff.freeze` | `/freeze <player>` |
+| CoastStaff | `/freeze` | Freeze or unfreeze a player (lasts until unfrozen or banned; unfreezing also works while they are offline) | `coast.staff.freeze` | `/freeze <player>` |
 | CoastStaff | `/invsee` | View a player's inventory | `coast.staff.invsee` | `/invsee <player>` |
 | CoastStaff | `/staff` | Toggle staff mode / list staff | `coast.staff.staffmode` | `/staff [list]` |
-| CoastStaff | `/staffchat` | Staff chat | `coast.staffchat` | `/staffchat <message>` |
+| CoastStaff | `/staffchat`, `/sc` | Send a staff message, or toggle staff chat without one (`#msg` = staff chat, `!msg` = public while toggled) | `coast.staffchat` | `/staffchat [message]` |
 | CoastStaff | `/staffhistory` | Staff action history | `coast.staff.staffhistory` | `/staffhistory <player>` |
 | CoastStaff | `/stafflist` | List online staff | `coast.staff.stafflist` | `/stafflist` |
 | CoastStaff | `/tp` | Teleport to a player | `coast.staff.teleport` | `/tp <player> [player]` |
 | CoastStaff | `/tpall` | Teleport all players to you | `coast.staff.tpall` | `/tpall` |
 | CoastStaff | `/tphere` | Teleport a player to you | `coast.staff.teleport` | `/tphere <player>` |
-| CoastStaff | `/vanish` | Toggle vanish | `coast.staff.vanish` | `/vanish [player]` |
+| CoastStaff | `/vanish` | Toggle vanish (another player needs `coast.staff.vanish.others`) | `coast.staff.vanish` | `/vanish [player]` |
 | CoastStatistics | `/stats` | Player statistics | `coast.stats.use` | `/stats [player] [gamemode]` |
 | CoastTab | `/tablist` | Tab list controls | `coast.tab.use` | `/tablist [toggle|reload|list|layout <name>]` |
 | CoastTesting | `/coasttest` | Run CoastMC runtime self-tests | `coast.testing.use` | `/coasttest [run]` |

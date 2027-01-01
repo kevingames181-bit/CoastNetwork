@@ -9,8 +9,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * A paginated list menu: content fills slots 9..44, previous/next arrows and a
- * page indicator live on the bottom row. Create one instance per open.
+ * A paginated list menu: content fills slots 9..44, previous/next arrows and the
+ * close button live on the bottom row, the page indicator at the top. Create one instance per open.
  */
 public abstract class PaginatedMenu extends Menu {
     private int page = 0;
@@ -42,11 +42,11 @@ public abstract class PaginatedMenu extends Menu {
         if (pages > 1) {
             if (page > 0) gui.set(45, new ItemBuilder(Material.ARROW).name("<#C084FC>Previous page</#C084FC>").build(),
                     p -> { page--; reopen(); });
-            gui.set(49, new ItemBuilder(Material.PAPER).name("<gray>Page " + (page + 1) + "/" + pages + "</gray>").build());
+            gui.set(4, new ItemBuilder(Material.PAPER).name("<gray>Page " + (page + 1) + "/" + pages + "</gray>").build());
             if (page < pages - 1) gui.set(53, new ItemBuilder(Material.ARROW).name("<#C084FC>Next page</#C084FC>").build(),
                     p -> { page++; reopen(); });
         }
-        gui.set(85, new ItemBuilder(Material.BARRIER).name("<#FF5555>Close</#FF5555>").build(),
+        gui.set(49, new ItemBuilder(Material.BARRIER).name("<#FF5555>Close</#FF5555>").build(),
                 p -> p.closeInventory());
     }
 }

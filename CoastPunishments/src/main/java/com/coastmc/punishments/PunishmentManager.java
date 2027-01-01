@@ -64,12 +64,12 @@ public final class PunishmentManager implements PunishmentService {
 
     public void rememberName(UUID uuid, String name) {
         if (name == null || name.isBlank() || uuid == null) return;
-        nameIndex.put(name.toLowerCase(Locale.ROOT), uuid);
+        if (uuid.equals(nameIndex.put(name.toLowerCase(Locale.ROOT), uuid))) return;
         synchronized (lock) {
             try {
                 Map<String, Object> names = storage.loadSync("names");
                 names.put(name.toLowerCase(Locale.ROOT), uuid.toString());
-                storage.save("names", names);
+                storage.saveSync("names", names);
             } catch (Exception ex) { plugin.getLogger().warning("Name index save failed: " + ex.getMessage()); }
         }
     }
@@ -130,7 +130,6 @@ public final class PunishmentManager implements PunishmentService {
                 List<Object> entries = new ArrayList<>(rawList);
                 long now = System.currentTimeMillis();
                 boolean changed = false;
-                // Revoke the most recent active matching punishment (search from newest).
                 for (int i = entries.size() - 1; i >= 0; i--) {
                     if (!(entries.get(i) instanceof Map<?, ?> raw)) continue;
                     @SuppressWarnings("unchecked") Map<String, Object> m = (Map<String, Object>) raw;
@@ -142,7 +141,6 @@ public final class PunishmentManager implements PunishmentService {
                         m.put("revoked-at", now);
                         entries.set(i, m);
                         changed = true;
-                        break;
                     }
                 }
                 if (changed) {

@@ -15,6 +15,7 @@ import com.velocitypowered.api.proxy.server.RegisteredServer;
 import com.velocitypowered.api.proxy.server.ServerInfo;
 
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
@@ -30,6 +31,11 @@ public final class ProxyQueueManager {
     private final ServerRegistry registry;
     private final QueueManager queues = new QueueManager();
     private final AtomicBoolean ticking = new AtomicBoolean(false);
+    private final Map<String, Attempt> attempts = new ConcurrentHashMap<>();
+
+    private static final long RETRY_MILLIS = 15_000;
+    private static final int MAX_TRIES = 3;
+    private record Attempt(int tries, long nextAt) {}
 
     public ProxyQueueManager(ProxyServer proxy, ProxyConfig config, ServerRegistry registry) {
         this.proxy = proxy;
@@ -55,6 +61,7 @@ public final class ProxyQueueManager {
         Optional<ProxyConfig.QueueDef> def = config.queue(group);
         if (def.isEmpty() || !def.get().enabled()) return false;
         String target = def.get().targetGroup();
+        attempts.remove(attemptKey(player.getUniqueId(), target));
         queues.enqueue(new QueueEntry(player.getUniqueId(), player.getUsername(), target, priorityFor(player, group)));
         player.sendMessage(ProxyMessages.info("You are queued for " + target + " (position " + queues.position(player.getUniqueId(), target) + ")."));
         return true;
@@ -75,24 +82,28 @@ public final class ProxyQueueManager {
                 com.coastmc.api.model.ServerInfo model = registry.info(info.getName()).orElse(null);
                 int capacity = model != null && model.getCachedMax() > 0 ? model.getCachedMax() : model != null ? model.getMaxPlayers() : 0;
                 int available = capacity <= 0 ? queues.size(target) : Math.max(0, capacity - server.get().getPlayersConnected().size());
-                int guard = 0;
-                while (available > 0 && guard++ < 50) {
-                    Optional<QueueEntry> next = queues.peek(target);
-                    if (next.isEmpty()) break;
-                    Optional<Player> player = proxy.getPlayer(next.get().getUuid());
-                    if (player.isEmpty()) { queues.remove(next.get().getUuid(), target); continue; }
-                    final QueueEntry entry = next.get();
+                long now = System.currentTimeMillis();
+                for (QueueEntry entry : queues.snapshot(target)) {
+                    if (available <= 0) break;
+                    Optional<Player> player = proxy.getPlayer(entry.getUuid());
+                    if (player.isEmpty()) { queues.remove(entry.getUuid(), target); continue; }
+                    String key = attemptKey(entry.getUuid(), target);
+                    Attempt last = attempts.get(key);
+                    if (last != null && now < last.nextAt()) continue;
+                    int tries = last == null ? 1 : last.tries() + 1;
+                    attempts.put(key, new Attempt(tries, now + RETRY_MILLIS));
                     final RegisteredServer destination = server.get();
                     destination.sendPluginMessage(CHANNEL, BridgeProtocol.encode(BridgeMessage.of(
                             BridgeMessageType.QUEUE_POSITION, entry.getUuid().toString(), target, "0", "0")));
                     player.get().createConnectionRequest(destination).connectWithIndication().whenComplete((ok, err) -> {
-                        if (ok != null && ok) {
+                        if (ok != null && ok || tries >= MAX_TRIES) {
                             queues.remove(entry.getUuid(), target);
-                        } else {
-                            player.get().sendMessage(ProxyMessages.info("Still waiting for a free slot on " + target + "..."));
+                            attempts.remove(key);
                         }
+                        if (ok == null || !ok) player.get().sendMessage(ProxyMessages.info(tries < MAX_TRIES
+                                ? "Could not join " + target + " yet, trying again in " + RETRY_MILLIS / 1000 + " seconds."
+                                : "Could not join " + target + ", so you left the queue."));
                     });
-                    available--;
                     // Do not poll-remove yet: removal happens on successful connection above,
                     // and the player keeps their position if the connection fails.
                     break;
@@ -102,6 +113,19 @@ public final class ProxyQueueManager {
         } finally {
             ticking.set(false);
         }
+    }
+
+    private static String attemptKey(UUID uuid, String target) { return uuid + ":" + target; }
+
+    public void forget(UUID uuid) {
+        queues.removePlayer(uuid);
+        attempts.keySet().removeIf(key -> key.startsWith(uuid.toString()));
+    }
+
+    public boolean alreadyThere(Player player, String group) {
+        Optional<RegisteredServer> current = registry.currentInGroup(player, group);
+        current.ifPresent(server -> player.sendMessage(ProxyMessages.info("You are already on " + server.getServerInfo().getName() + ".")));
+        return current.isPresent();
     }
 
     private void notifyPositions(String target) {
@@ -121,6 +145,8 @@ public final class ProxyQueueManager {
     public List<String> transferOrQueue(Player player, String serverOrGroup, boolean isGroup) {
         if (isGroup) {
             String group = serverOrGroup.toUpperCase(Locale.ROOT);
+            if (alreadyThere(player, group)) return List.of();
+            if (registry.isGroupOffline(group)) return List.of("offline");
             Optional<RegisteredServer> chosen = registry.chooseInGroup(group);
             String groupName = group;
             if (chosen.isPresent()) {
